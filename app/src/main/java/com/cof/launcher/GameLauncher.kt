@@ -45,13 +45,25 @@ object GameLauncher {
             return
         }
 
-        // Folder yang dipilih boleh 'cryoffear' itu sendiri, atau folder induknya.
-        val picked = File(path)
-        val baseDir = if (picked.name.equals(GAME_DIR, ignoreCase = true)) (picked.parent ?: path) else path
-        if (!File(baseDir, GAME_DIR).exists()) {
-            toast(c, "Folder '$GAME_DIR' tidak ditemukan di $baseDir")
+        // Cari folder data sebenarnya, bukan sekadar folder instalasi Windows.
+        val picked = File(path).canonicalFile
+        fun isGameData(dir: File): Boolean =
+            listOf("maps", "models", "sound").all { File(dir, it).isDirectory }
+        val candidates = listOf(picked, File(picked, GAME_DIR), File(File(picked, GAME_DIR), GAME_DIR))
+        val dataDir = candidates.firstOrNull { isGameData(it) }
+        if (dataDir == null) {
+            toast(c, "Data game tidak ditemukan. Pilih folder yang langsung berisi maps, models, dan sound.")
+            android.util.Log.e("CoFLauncher", "Folder data tidak valid: $picked")
             return
         }
+        // Xash menerima nama mod relatif terhadap folder induknya.
+        // Jangan kirim path yang tidak sesuai nama folder mod.
+        if (dataDir.name != GAME_DIR) {
+            toast(c, "Nama folder data harus cryoffear: $dataDir")
+            return
+        }
+        val baseDir = dataDir.parentFile?.absolutePath ?: return
+        android.util.Log.i("CoFLauncher", "Game data: $dataDir; basedir: $baseDir")
 
         // Pasang kontrol ala PS2 (tombol sentuh, gamepad, keyboard) ke folder game.
         ControlsInstaller.install(c, File(baseDir, GAME_DIR))?.let {
