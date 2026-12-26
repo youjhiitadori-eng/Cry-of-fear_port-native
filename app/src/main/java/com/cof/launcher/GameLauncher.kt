@@ -91,10 +91,11 @@ object GameLauncher {
         val argv = buildString {
             append("-log +fps_override 1 +fps_max ").append(cfg.fps)
             append(" +gl_vsync 0")
-            append(" +cl_showfps ").append(if (cfg.showFps) 1 else 0)
             if (cfg.fxaa) append(" +gl_msaa_samples 4")
             append(" +touch_config_file ").append(ControlsInstaller.TOUCH_PROFILE)
             append(" +exec ").append(ControlsInstaller.INPUT_CFG)
+            // Apply after the control config so it cannot override the launcher toggle.
+            append(" +cl_showfps ").append(if (cfg.showFps) 1 else 0)
         }
 
         val intent = Intent()
