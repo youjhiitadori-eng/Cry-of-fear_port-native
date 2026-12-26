@@ -62,6 +62,20 @@ object GameLauncher {
             toast(c, "Nama folder data harus cryoffear: $dataDir")
             return
         }
+        // Periksa map pembuka tanpa menganggap semua map pasti berbentuk file lepas.
+        val mapDir = File(dataDir, "maps")
+        val intro = mapDir.listFiles()?.firstOrNull { it.isFile && it.name.equals("intro.bsp", ignoreCase = true) }
+        if (intro == null) {
+            android.util.Log.e("CoFLauncher", "Map intro.bsp tidak ditemukan di ${mapDir.absolutePath}; isi=" +
+                (mapDir.list()?.take(20)?.joinToString() ?: "tidak bisa dibaca"))
+            toast(c, "Map maps/intro.bsp tidak ditemukan. Periksa data game asli dan engine.log.")
+            return
+        }
+        if (intro.length() == 0L) {
+            toast(c, "Map intro.bsp kosong. Salin ulang dari instalasi game asli.")
+            return
+        }
+        android.util.Log.i("CoFLauncher", "Map intro: ${intro.absolutePath} (${intro.length()} bytes)")
         val baseDir = dataDir.parentFile?.absolutePath ?: return
         android.util.Log.i("CoFLauncher", "Game data: $dataDir; basedir: $baseDir")
 
