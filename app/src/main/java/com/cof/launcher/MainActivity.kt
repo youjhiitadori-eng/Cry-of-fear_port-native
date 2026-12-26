@@ -162,6 +162,17 @@ fun Launcher(onOpenControls: () -> Unit) {
             Modifier.weight(0.6f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            Panel(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("Quick performance presets", fontWeight = FontWeight.Bold, color = Color.White)
+                    Text("Safe starting points, not guaranteed FPS", fontSize = 12.sp, color = TextSoft)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { update(cfg.copy(resolution = "360p", fps = 24, fxaa = false, refreshHz = "Auto")) }) { Text("Battery") }
+                        TextButton(onClick = { update(cfg.copy(resolution = "480p", fps = 30, fxaa = false, refreshHz = "Auto")) }) { Text("Balanced") }
+                        TextButton(onClick = { update(cfg.copy(resolution = "720p", fps = 60, fxaa = false, refreshHz = "60")) }) { Text("Performance") }
+                    }
+                }
+            }
             Options("Resolution", listOf("360p", "480p", "540p", "720p", "900p", "1080p"), cfg.resolution) {
                 update(cfg.copy(resolution = it))
             }
